@@ -12,7 +12,7 @@ local newClass = Class.new("newClass", nil, function(cls)
 
 end)
 ```
-At first we have to define a Class variable and require the Classificator module with require() function. Then we create a class named newClass with Class.new() function and store it in the newClass variable. Class.new() accepts class' name as the first argument, superior class(es) as the second argument and class body function as the third argument. Our class has some default properties such as \__clsname__ which is the class name, \__dict__ which is the dictionary that stores all **public** attributes and functions, \__issubclass__ which defines if the class is inherited from any other class than BaseClass and \__isclassinherited__ which defines if the class is directly inherited from BaseClass.
+At first we have to define a Class variable and require the Classificator module with require() function. Then we create a class named newClass with Class.new() function and store it in the newClass variable. Class.new() accepts class' name as the first argument, superior class(es) as the second argument and class body function as the third argument. Our class has some default properties such as \_\_clsname__ which is the class name, \_\_dict__ which is the dictionary that stores all **public** attributes and functions, \_\_issubclass__ which defines if the class is inherited from any other class than BaseClass and \_\_isclassinherited__ which defines if the class is directly inherited from BaseClass.
 
 Currently our class doesn't have any feature, let's fix that.
 ```lua
@@ -109,7 +109,7 @@ end)
 In this example we defined Letter, Symbol and A classes. A class inherits from both Letter and Symbol classes and has all their attributes.
 
 # Creating objects
-We were working with classes the whole time, but now it's time for objects (instances). An object is an instance of a certain class, where class acts as a scheme/blueprint for it. Class defines how objects are created, initialized, how their attributes are gotten, set and deleted. We can create an object by calling \__new__ method of a class or calling the class as a function, both ways return an object as well. Objects, same as classes, can have their own attributes and methods, but can still access its class attributes and methods if they don't have a specific attribute.
+We were working with classes the whole time, but now it's time for objects (instances). An object is an instance of a certain class, where class acts as a scheme/blueprint for it. Class defines how objects are created, initialized, how their attributes are gotten, set and deleted. We can create an object by calling \_\_new__ method of a class or calling the class as a function, both ways return an object as well. Objects, same as classes, can have their own attributes and methods, but can still access its class attributes and methods if they don't have a specific attribute.
 ```lua
 local Animal = Class.new("Animal", nil, function(cls)
     cls.isMoving = false
@@ -138,7 +138,7 @@ local bird1 = Bird() --> Bird instance
 local bird2 = Bird() --> Bird instance
 local dog = Dog() --> Dog instance
 ```
-We created some instances of several classes, but they are all identical. If we want to make instances different or implement their logic we can the initializer function. But at first, let's define an initializer (\__init__).
+We created some instances of several classes, but they are all identical. If we want to make instances different or implement their logic we can the initializer function. But at first, let's define an initializer (\_\_init__).
 ```lua
 local Bird = Class.new("Bird", Animal, function(cls)
     cls.__init__ = function(self, name)
@@ -194,7 +194,7 @@ print(bird.number) --> Attribute number: 200
 bird.number = nil
 print(bird.number) --> Attribute number: 0
 ```
-Here we overrode getting, setting and deleting behavior with \__getattr__, \__setattr__ and \__delattr__ methods. It's unrecommended to use those normally because of a better alternative (Properties)
+Here we overrode getting, setting and deleting behavior with \_\_getattr__, \_\_setattr__ and \_\_delattr__ methods. It's unrecommended to use those normally because of a better alternative (Properties)
 
 To be continued for:
 - Type checking
