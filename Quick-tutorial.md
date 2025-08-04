@@ -194,10 +194,141 @@ print(bird.number) --> Attribute number: 200
 bird.number = nil
 print(bird.number) --> Attribute number: 0
 ```
-Here we overrode getting, setting and deleting behavior with \_\_getattr__, \_\_setattr__ and \_\_delattr__ methods. It's unrecommended to use those normally because of a better alternative (Properties)
+Here we changed getting, setting and deleting behavior with \_\_getattr__, \_\_setattr__ and \_\_delattr__ methods. It's unrecommended to use those normally because of a better alternative (Properties)
+
+## Math operators
+
+Sometimes you would want to be able to use math operators on your objects. You can do that by overriding class' math operator methods such as \_\_add__.
+Let's create a simple Vector3 class.
+```lua
+local Vector3 = Class.new("Vector3", nil, function(cls: Class.Class) 
+	cls.__str__ = function(self)
+		return `Vector3 {self.X}, {self.Y}, {self.Z}, {self.Length}L`
+	end
+	
+	cls.__init__ = function(self, X, Y, Z)
+		local params = {X or 0,Y or 0,Z or 0}
+		for i, k in params do
+			if type(k) ~= "number" then
+				params[i] = 0
+			end
+		end
+		X = params[1]
+		Y = params[2]
+		Z = params[3]
+		self.X = Class.property(X)
+		self.Y = Class.property(Y)
+		self.Z = Class.property(Z)
+		self.Length = Class.property(math.sqrt(X^2+Y^2+Z^2))
+		local len = self.Length
+		self.Unit = if (len - 1 >= 0 and len - 1 <= 0.000000001) or len == 0 then self else Class.property(cls(X/len, Y/len, Z/len))
+	end
+	
+	cls.zero = Class.property(cls())
+	cls.one = Class.property(cls(1, 1, 1))
+	
+	cls.__add__ = function(self, value)
+		if Class.isinstance(value, cls) then
+			return cls(self.X+value.X, self.Y+value.Y, self.Z+value.Z)
+		end
+	end
+	cls.__sub__ = function(self, value)
+		if Class.isinstance(value, cls) then
+			return cls(self.X-value.X, self.Y-value.Y, self.Z-value.Z)
+		end
+	end
+	cls.__mul__ = function(self, value)
+		if Class.isinstance(value, cls) then
+			return cls(self.X*value.X, self.Y*value.Y, self.Z*value.Z)
+		elseif type(value) == "number" then
+			return cls(self.X*value, self.Y+value, self.Z+value)
+		end
+	end
+	cls.__div__ = function(self, value)
+		if Class.isinstance(value, cls) then
+			return cls(self.X/value.X, self.Y/value.Y, self.Z/value.Z)
+		elseif type(value) == "number" then
+			return cls(self.X/value, self.Y/value, self.Z/value)
+		end
+	end
+	cls.__idiv__ = function(self, value)
+		if Class.isinstance(value, cls) then
+			return cls(self.X//value.X, self.Y//value.Y, self.Z//value.Z)
+		elseif type(value) == "number" then
+			return cls(self.X//value, self.Y//value, self.Z//value)
+		end
+	end
+	
+	local newvector = cls(1, 2, 3)
+	local othervector = newvector + cls(4, 5, 6)
+	print(othervector) --> Vector3 5, 7, 9, 12.449899597988733L
+end)
+```
+In this example we created 2 Vector3 instances and summed them to get a new Vector3.
+
+# Type checking
+
+Sometimes we need to make sure we are working with correct objects and classes. In order to do that we can use Classificator.isinstance and Classificator.issubclass functions, where isinstance is intended for objects and issubclass is intended for classes.
+
+## isinstance
+isinstance function is used to know if the provided is an instance of some provided class or classes.
+```lua
+local Animal = Class.new("Animal", nil, function(cls)
+
+end)
+
+local Dog = Class.new("Dog", Animal, function(cls)
+
+end)
+
+local Bird = Class.new("Bird", Animal, function(cls)
+
+end)
+
+local bird1 = Bird()
+local bird2 = Bird()
+local dog = Dog()
+print(Class.isinstance(dog, Animal)) --> true
+print(Class.isinstance(dog, Bird)) --> false
+print(Class.isinstance(bird, Bird)) --> true
+print(Class.isinstance(bird, Animal)) --> true
+```
+Here we know that both Dog and Bird are Animals, but Dog is not Bird and Bird is not Dog.
+
+## issubclass
+issubclass is used to know if a class is a subclass of some provided class or classes (inherited from it/them)
+```lua
+local Animal = Class.new("Animal", nil, function(cls)
+
+end)
+
+local Dog = Class.new("Dog", Animal, function(cls)
+
+end)
+
+local Bird = Class.new("Bird", Animal, function(cls)
+
+end)
+
+print(Class.issubclass(Dog, Animal)) --> true
+print(Class.issubclass(Dog, Bird)) --> false
+print(Class.issubclass(Bird, Bird)) --> true
+print(Class.issubclass(Bird, Animal)) --> true
+```
+Results are same as isinstance function's, except we used it for classes and not instances.
+
+# Encapsulation
+Encapsulation is a way to hide internal attributes and methods from a user with security purpose. Classificator has a whole Scope system to make encapsulation simple and fast. What is a scope? Scope is an execution point's place such as a random function, Class scope (internally defined class functions and methods) and Subclass scope (Access for subclasses and superior classes)
+
+## Access modifiers
+There are 3 access modifiers: public, protected and private. Let's examine all of them:
+- Public modifier is the most common one and it's basically the most opened modifier but the most unsecure at same time. Public modifiers are defined by indexing a class or an object with a string that starts with anything but \_ or if it ends with \_. Public attributes can be accessed from any execution point, including Class and Subclass scopes.
+- Protected modifier is safer as it can only be accessed in Class and Subclass scopes. Protected attributes are defined by indexing a class or an object with a string that starts with \_ and doesn't end with \_.
+- Private modifier is the safest and can only be accessed in Class scope (A class and it's primary instances). Private modifiers are defined by indexing a class or an object with a string that starts with \_\_ and doesn't end with \_.
+
+But what is the Class scope and where is it? Class scope is basically any function defined within class body function (the third argument we provide to Class.new) or in-scope functions (class body is in scope too).
 
 To be continued for:
-- Type checking
 - Access modifiers
 - Properties
 - Asynchronous execution
