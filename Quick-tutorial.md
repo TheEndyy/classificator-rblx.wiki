@@ -10,7 +10,7 @@ local newClass = Class.new("newClass", nil, function(cls)
 
 end)
 ```
-At first we have to define a Class variable and require the Classificator module with require() function. Then we create a class named newClass with Class.new() function and store it in the newClass variable. Class.new() accepts class' name as the first argument, superior class(es) as the second argument and class body function as the third argument. Our class has some default properties such as __clsname__ which is the class name, __dict__ which is the dictionary that stores all **public** attributes and functions, __issubclass__ which defines if the class is inherited from any other class than BaseClass and __isclassinherited__ which defines if the class is directly inherited from BaseClass.
+At first we have to define a Class variable and require the Classificator module with require() function. Then we create a class named newClass with Class.new() function and store it in the newClass variable. Class.new() accepts class' name as the first argument, superior class(es) as the second argument and class body function as the third argument. Our class has some default properties such as __clsname__ which is the class name, __dict__ which is the dictionary that stores all **public** attributes and functions, \__issubclass__ which defines if the class is inherited from any other class than BaseClass and __isclassinherited__ which defines if the class is directly inherited from BaseClass.
 
 Currently our class doesn't have any feature, let's fix that.
 ```lua
